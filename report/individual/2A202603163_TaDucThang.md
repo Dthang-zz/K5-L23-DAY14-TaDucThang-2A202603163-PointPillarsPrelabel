@@ -14,19 +14,24 @@ Ghi **trước** khi chạy `scripts/pp_sweep.py`, rồi commit và push ngay (l
 
 | Cấu hình           | Xóa | Thêm | Sửa | Chi phí |
 | ------------------ | --: | ---: | --: | ------: |
-| Gốc                |     |      |     |         |
-| `best_config.json` |     |      |     |         |
+| Gốc                |  67 |    4 |  10 |    29,1 |
+| `best_config.json` |  17 |   10 |   8 |    19,1 |
 
-- Tham số đã đổi trong `best_config.json`: ...
-- Kết quả leave-one-out (dán các dòng `scripts/pp_sweep.py` in ra): ...
-- Cấu hình có ổn định trên từng frame không? Vì sao tôi vẫn chọn (hoặc không chọn) nó: ...
+- Tham số đã đổi trong `best_config.json`: `score_thr` 0,1 → 0,5 (`min_points` giữ 0; ở `score_thr` 0,4–0,5, `min_points` 0/5/10 cho cùng chi phí).
+- Kết quả leave-one-out (dán các dòng `scripts/pp_sweep.py` in ra):
+  ```
+  s01f24: cấu hình chọn {'score_thr': '0.5', 'min_points': '0'} → 8.2 (tốt nhất có thể 6.5)
+  s02f53: cấu hình chọn {'score_thr': '0.4', 'min_points': '0'} → 5.9 (tốt nhất có thể 3.2)
+  s03f33: cấu hình chọn {'score_thr': '0.5', 'min_points': '0'} → 7.7 (tốt nhất có thể 7.7)
+  ```
+- Cấu hình có ổn định trên từng frame không? Vì sao tôi vẫn chọn (hoặc không chọn) nó: **chưa ổn định hoàn toàn**. Trên s01f24, `score_thr=0,5` còn tệ hơn cấu hình gốc (8,2 so với 7,0), vì frame này ít box thừa nên ngưỡng cao làm mất 4 xe thật. Leave-one-out chọn 0,4 hoặc 0,5 tùy frame bỏ ra, và chi phí tăng tối đa 2,7 so với tốt nhất có thể. Tôi vẫn chọn 0,5 vì tổng chi phí thấp nhất (giảm 34%) và s02f53, s03f33 giảm mạnh. Lưu ý 0,5 nằm ở biên lưới sweep, nên ngưỡng tối ưu có thể còn cao hơn hoặc nằm giữa 0,4 và 0,5.
 
 ## 3. Trước/sau (bước 8)
 
-![so sánh](../../d14_<ID>/compare/<frame>.jpg)
+![so sánh](../../d14_163/compare/s02f53.jpg)
 
-- `scripts/pp_compare.py` báo giảm (hoặc tăng) ...% công sửa trên tập A.
-- Dự đoán ở mục 1 đúng hay sai? Giải thích bằng số box xóa/thêm/sửa: ...
+- `scripts/pp_compare.py` báo **giảm 34%** công sửa trên tập A (29,1 → 19,1).
+- Dự đoán ở mục 1 đúng hay sai? Giải thích bằng số box xóa/thêm/sửa: **đúng phần lớn**. `score_thr` là tham số giảm công sửa, còn `min_points` hầu như không tác dụng (chỉ bớt 0,9 ở ngưỡng 0,1–0,3, và bằng 0 ở 0,4–0,5). Số box phải xóa giảm từ 67 xuống 17. Đổi lại, số box phải thêm tăng từ 4 lên 10, vì ngưỡng cao cắt mất 6 xe thật có score thấp (mỗi box thêm tốn 1,0, gấp hơn 3 lần một box xóa). Số box sửa gần như không đổi (10 → 8). Ảnh s02f53 thể hiện rõ nhất: 39 → 16 box, xóa 32 → 9, không phải thêm box nào (10,1 → 3,2). Chỗ dự đoán chưa đúng: tôi đoán tối ưu ở mức trung bình, nhưng sweep chọn 0,5 là mức cao nhất của lưới. Ngoài ra, ở s01f24 ngưỡng cao làm tăng chi phí (thêm 1 → 5 box), đúng với rủi ro tôi đã nêu.
 
 ## 4. Tập B
 
