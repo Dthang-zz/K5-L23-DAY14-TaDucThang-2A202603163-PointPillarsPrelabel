@@ -35,13 +35,19 @@ Ghi **trước** khi chạy `scripts/pp_sweep.py`, rồi commit và push ngay (l
 
 ## 4. Tập B
 
-Số đo từ `scripts/pp_prelabel.py --frames d14_<ID>/frames_B.txt --config d14_<ID>/best_config.json --gt d14_<ID>/ref_B.json`:
+Số đo từ `scripts/pp_prelabel.py --frames d14_163/frames_B.txt --config d14_163/best_config.json --gt d14_163/ref_B.json`:
 
 | Xóa | Thêm | Sửa | Chi phí |
 | --: | ---: | --: | ------: |
-|     |      |     |         |
+|  31 |   16 |  29 |    39,8 |
 
-- Loại box tốn công sửa nhất ở tập B: ...
+(GT 156 box, dự đoán 171, khớp 140, trên 12 frame.)
+
+- Loại box tốn công sửa nhất ở tập B: **Car**, chiếm 31,6/39,8 điểm chi phí.
+  - Phải **thêm** 14 Car bị sót (14,0 điểm). Đó là xe có score dưới ngưỡng 0,5 hoặc model không thấy, nhiều chiếc ở xa trên 30 m hoặc đỗ dưới tán cây.
+  - Phải **sửa** 25 Car (12,5 điểm), chủ yếu vì kích thước nhỏ hơn bảng 4.3 hoặc tâm lệch.
+  - **Cyclist** sai nhiều nhất theo tỉ lệ: 14/26 Cyclist dự đoán phải xóa (54%). Đó là xe máy dựng không người, cột hoặc cây ven đường.
+  - Model KITTI không có lớp Bus/Truck, nên 1 Bus và 1 Truck phải thêm tay.
 
 ## 5. Giới hạn
 
@@ -51,3 +57,5 @@ Số đo từ `scripts/pp_prelabel.py --frames d14_<ID>/frames_B.txt --config d1
 - Nhãn tham chiếu có phần do AI hỗ trợ dựa trên hình học point cloud (xem mục 6), nên có thể còn sai ở vật thưa điểm hoặc ở xa.
 
 ## 6. Khai báo dùng AI và công cụ tự động
+
+Theo `RULES.md` ("Nếu dùng công cụ tự động nào khác ngoài pre-label của lab, ghi rõ trong báo cáo")
